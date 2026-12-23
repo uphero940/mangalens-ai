@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>MangaLens AI — Offline Manga Translator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--muted:#9aa8bf;--accent:#8bd3ff;--line:#2b3852}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4ff;font:15px system-ui,-apple-system,sans-serif}
+header{padding:18px 16px 12px;background:#10182a;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:13px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button,.filelabel{border:0;border-radius:11px;padding:11px 14px;background:#294768;color:white;font-weight:650;font-size:14px}
+button.primary{background:#087eaa}button:disabled{opacity:.45}
+input[type=file]{display:none}label.filelabel{display:inline-block;cursor:pointer}
+.status{color:var(--muted);font-size:13px;line-height:1.5;margin-top:9px}
+.progress{height:6px;background:#263149;border-radius:10px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+#viewer{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#080b12;min-height:100px}
+#source{display:block;width:100%;height:auto}
+.overlay{position:absolute;background:rgba(255,255,255,.96);color:#111;padding:4px 6px;border-radius:5px;font-weight:650;line-height:1.25;text-align:center;box-shadow:0 1px 5px #0008;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}textarea{width:100%;min-height:80px;background:#0b1222;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px system-ui}
+.result{padding:10px 0;border-top:1px solid var(--line)}.result:first-child{border:0}
+.result .en{color:#aab7cb;font-size:12px}.result .th{font-size:16px;margin-top:3px}
+select{background:#0b1222;color:#fff;border:1px solid var(--line);padding:9px;border-radius:9px}
+.warning{color:#ffd58a;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><h1>📖 MangaLens AI</h1><p>แปลมังงะบนเครื่อง · ไม่ใช้ API · iPad Air 4</p></header>
+<main>
+<section class="card">
+ <div class="row">
+  <label class="filelabel" for="imageInput">เลือกรูป Manga</label>
+  <input id="imageInput" type="file" accept="image/*">
+  <button id="ocrBtn" class="primary" disabled>1. อ่านข้อความ (OCR)</button>
+  <button id="translateBtn" disabled>2. แปลเป็นไทย</button>
+ </div>
+ <div id="status" class="status">เริ่มจากเลือกรูป Manga หรือภาพหน้าจอจาก MangaDex</div>
+ <div class="progress"><div id="bar" class="bar"></div></div>
+ <p class="warning">V1 เป็นเว็บแอปแยก: เลือกภาพ/ภาพหน้าจอจาก MangaDex ก่อน ยังไม่สามารถอ่านภาพจากแท็บ Safari อื่นโดยตรงได้</p>
+</section>
+<section class="card">
+ <div class="row" style="justify-content:space-between">
+  <strong>ภาพและคำแปล</strong>
+  <button id="toggleBtn">ซ่อน/แสดงคำแปล</button>
+ </div>
+ <div id="viewer"><div class="small" style="padding:22px;text-align:center">ภาพ Manga จะแสดงตรงนี้</div></div>
+</section>
+<section class="card">
+ <strong>ข้อความที่ตรวจพบ</strong>
+ <div id="results" class="status">ยังไม่มีข้อความ</div>
+</section>
+<section class="card">
+ <strong>ทดสอบแปลข้อความเอง</strong>
+ <textarea id="manualText" placeholder="พิมพ์หรือวางประโยคภาษาอังกฤษ..."></textarea>
+ <div class="row" style="margin-top:8px"><button id="manualBtn">แปลข้อความ</button></div>
+ <div id="manualResult" class="status"></div>
+</section>
+<section class="card">
+ <strong>โมเดลแปลภาษา</strong>
+ <p class="small">NLLB-200 distilled 600M · English → Thai · ประมวลผลใน Browser</p>
+ <p class="warning">โมเดลนี้ไม่เล็กมาก: ไฟล์ quantized รวมอาจกินพื้นที่หลายร้อย MB ถึงเกิน 1 GB และ iPadOS อาจปิดแท็บเมื่อ RAM ไม่พอ จึงต้องทดลองกับ iPad Air 4 จริงก่อนใช้งานยาว ๆ</p>
+ <p class="small">การดาวน์โหลดโมเดลครั้งแรกต้องใช้อินเทอร์เน็ต หลังจากนั้นระบบจะพยายามใช้แคชในเบราว์เซอร์ แต่ Safari อาจล้างแคชได้</p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script type="module" src="./app.js"></script>
+</body></html>
